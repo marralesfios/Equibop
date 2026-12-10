@@ -64,6 +64,7 @@ export interface Settings {
     keyBinds?: KeyBind[];
     /** Wayland only. Whether to register our actions with the GlobalShortcuts portal */
     globalShortcutsPortal?: boolean;
+    scrollSpeed?: number;
 }
 
 export interface State {
@@ -87,3 +88,4 @@ export interface State {
         snoozeUntil?: number;
     };
 }
+

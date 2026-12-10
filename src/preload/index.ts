@@ -93,3 +93,67 @@ if (location.protocol === "https:") {
         return ipcRenderer.invoke(IpcEvents.RENDERER_STARTUP_ERROR, String(error));
     });
 }
+
+//#region scroll speed hack
+const scrollFactor = VesktopNative.settings.get().scrollSpeed ?? 0.24;
+
+function overflowingAncestor(element: HTMLElement|null, horizontal: boolean){
+    const body = document.body;
+    const root = document.documentElement;
+    const rootScrollHeight = root.scrollHeight;
+    const rootScrollWidth = root.scrollWidth;
+
+    do{
+        if(horizontal ? rootScrollWidth === element!.scrollWidth : rootScrollHeight === element!.scrollHeight){
+            if(overflowNotHidden(root, horizontal) && overflowNotHidden(body, horizontal) || overflowAutoOrScroll(root, horizontal)){
+                return window;
+            }
+        }else if(isContentOverflowing(element!, horizontal) && overflowAutoOrScroll(element!, horizontal)){
+            return element;
+        }
+    }while(element = element!.parentElement);
+}
+
+function isContentOverflowing(element: HTMLElement, horizontal: boolean){
+    const client = horizontal ? element.clientWidth : element.clientHeight;
+    const scroll = horizontal ? element.scrollWidth : element.scrollHeight;
+    return (client + 10 < scroll);
+}
+function computedOverflow(element: HTMLElement, horizontal: boolean){
+    return getComputedStyle(element).getPropertyValue(horizontal ? "overflow-x" : "overflow-y");
+}
+function overflowNotHidden(element: HTMLElement, horizontal: boolean){
+    return computedOverflow(element, horizontal) !== 'hidden';
+}
+function overflowAutoOrScroll(element: HTMLElement, horizontal: boolean) {
+    return /^(scroll|auto)$/.test(computedOverflow(element, horizontal));
+}
+
+document.addEventListener("wheel", event => {
+    const target = event.target as HTMLElement;
+
+    if(event.defaultPrevented || event.ctrlKey){
+        return true;
+    }
+
+    let deltaX = event.deltaX;
+    let deltaY = event.deltaY;
+
+    if(event.shiftKey && !(event.ctrlKey || event.altKey || event.metaKey)){
+        deltaX = deltaX || deltaY;
+        deltaY = 0;
+    }
+
+    const xOnly: boolean = (deltaX && !deltaY) as boolean;
+    let element: Window|Element|null|undefined = overflowingAncestor(target, xOnly);
+    if(!element){
+        return true;
+    }
+    if (element === document.documentElement || element === document.body){
+        element = window;
+    }
+    element.scrollBy(deltaX * scrollFactor, deltaY * scrollFactor);
+    event.preventDefault();
+}, {passive: false});
+
+//#endregion
