@@ -24,19 +24,14 @@ function loadWindowsBadge(index: number) {
 }
 
 let lastIndex: null | number = -1;
-let isInVoiceCall = false;
 
-const voiceStateListener = (inCall: boolean) => {
-    isInVoiceCall = inCall;
-};
-
-if (!AppEvents.listeners("voiceCallStateChanged").includes(voiceStateListener)) {
-    AppEvents.on("voiceCallStateChanged", voiceStateListener);
-}
 
 export function destroyAppBadge() {
-    AppEvents.off("voiceCallStateChanged", voiceStateListener);
     imgCache.clear();
+}
+
+export function setTrayHasUnreads(has: boolean){
+    AppEvents.emit("setTrayVariant", has ? "trayUnread" : "tray");
 }
 
 /**
@@ -44,10 +39,7 @@ export function destroyAppBadge() {
  * 0 = clear
  */
 export function setBadgeCount(count: number) {
-    if (!isInVoiceCall) {
-        AppEvents.emit("setTrayVariant", count !== 0 ? "trayUnread" : "tray");
-    }
-
+    
     switch (process.platform) {
         case "linux":
             app.setBadgeCount(count === -1 ? 1 : count);

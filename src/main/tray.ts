@@ -21,7 +21,7 @@ import { relaunch } from "./utils/relaunch";
 import { showWindow } from "./utils/showWindow";
 import { downloadVencordAsar } from "./utils/vencordLoader";
 
-type TrayVariant = "tray" | "trayUnread" | "traySpeaking" | "trayIdle" | "trayMuted" | "trayDeafened";
+type TrayVariant = "tray" | "trayUnread";
 
 const isLinux = process.platform === "linux";
 

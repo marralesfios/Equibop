@@ -14,21 +14,35 @@ export const NotificationBadgeToggle: SettingsComponent = ({ settings }) => {
         <>
             <VesktopSettingsSwitch
                 title="Notification Badge"
-                description="Show mention badge on the app icon"
+                description="Show a mention badge on the app window and/or tray icon"
                 value={settings.appBadge}
                 onChange={v => {
                     settings.appBadge = v;
                     if (v) setBadge();
-                    else VesktopNative.app.setBadgeCount(0);
+                    else{
+                        VesktopNative.app.setBadgeCount(0);
+                        VesktopNative.app.setTrayHasUnreads(false);
+                    }
                 }}
             />
             {settings.appBadge && (
                 <VesktopSettingsSwitch
-                    title="Badge Only for Mentions"
-                    description="Show badge only for pings/mentions, not for unread messages"
+                    title="Window Badge Only for Mentions"
+                    description="Show badge on the window icon only for pings/mentions, not for unread messages"
                     value={settings.badgeOnlyForMentions}
                     onChange={v => {
                         settings.badgeOnlyForMentions = v;
+                        setBadge();
+                    }}
+                />
+            )}
+            {settings.appBadge && (
+                <VesktopSettingsSwitch
+                    title="Tray Icon Only for Mentions"
+                    description="Add notification dot on the tray icon only for pings/mentions, not for unread messages"
+                    value={settings.trayIconOnlyForMentions}
+                    onChange={v => {
+                        settings.trayIconOnlyForMentions = v;
                         setBadge();
                     }}
                 />

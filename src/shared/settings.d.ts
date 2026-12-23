@@ -32,6 +32,7 @@ export interface Settings {
     arRPC: boolean;
     appBadge: boolean;
     badgeOnlyForMentions: boolean;
+    trayIconOnlyForMentions: boolean;
     enableTaskbarFlashing: boolean;
     disableMinSize: boolean;
     clickTrayToShowHide: boolean;

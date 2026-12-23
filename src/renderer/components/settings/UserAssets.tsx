@@ -16,11 +16,7 @@ import { SettingsComponent } from "./Settings";
 const CUSTOMIZABLE_ASSETS: UserAssetType[] = [
     "splash",
     "tray",
-    "trayUnread",
-    "traySpeaking",
-    "trayIdle",
-    "trayMuted",
-    "trayDeafened"
+    "trayUnread"
 ];
 
 export const UserAssetsButton: SettingsComponent = () => {

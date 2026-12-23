@@ -21,11 +21,7 @@ import { handle } from "./utils/ipcWrappers";
 const CUSTOMIZABLE_ASSETS = [
     "splash",
     "tray",
-    "trayUnread",
-    "traySpeaking",
-    "trayIdle",
-    "trayMuted",
-    "trayDeafened"
+    "trayUnread"
 ] as const;
 export type UserAssetType = (typeof CUSTOMIZABLE_ASSETS)[number];
 
@@ -37,11 +33,7 @@ const DEFAULT_ASSETS: Record<UserAssetType, string> = {
             : process.platform === "win32"
               ? "icon.ico"
               : "tray/tray.png",
-    trayUnread: "tray/trayUnread.png",
-    traySpeaking: "tray/speaking.png",
-    trayIdle: "tray/idle.png",
-    trayMuted: "tray/muted.png",
-    trayDeafened: "tray/deafened.png"
+    trayUnread: "tray/trayUnread.png"
 };
 
 const UserAssetFolder = join(DATA_DIR, "userAssets");

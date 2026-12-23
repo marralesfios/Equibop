@@ -26,10 +26,9 @@ import { debounce } from "shared/utils/debounce";
 import { once } from "shared/utils/once";
 
 import { IpcEvents } from "../shared/IpcEvents";
-import { setBadgeCount } from "./appBadge";
+import { setBadgeCount, setTrayHasUnreads } from "./appBadge";
 import { autoStart } from "./autoStart";
 import { VENCORD_QUICKCSS_FILE, VENCORD_THEMES_DIR } from "./constants";
-import { AppEvents } from "./events";
 import { getPlatformSpoofInfo } from "./gnuSpoofing";
 import { isMainWindowSender, mainWin, showStartupError } from "./mainWindow";
 import { Settings, State } from "./settings";
@@ -87,6 +86,7 @@ handle(IpcEvents.SET_SETTINGS, (_, settings: typeof Settings.store, path?: strin
 
 handle(IpcEvents.RELAUNCH, () => {
     setBadgeCount(0);
+    setTrayHasUnreads(false);
     return relaunch();
 });
 
@@ -159,6 +159,7 @@ handle(IpcEvents.SELECT_VENCORD_DIR, async (_e, value?: null) => {
 });
 
 handle(IpcEvents.SET_BADGE_COUNT, (_, count: number) => setBadgeCount(count));
+handle(IpcEvents.SET_TRAY_HAS_UNREADS, (_, has: boolean) => setTrayHasUnreads(has));
 
 handle(IpcEvents.FLASH_FRAME, (_, flag: boolean) => {
     if (!mainWin || mainWin.isDestroyed() || (flag && mainWin.isFocused())) return;
@@ -235,11 +236,3 @@ export function cleanupFileWatchers() {
 }
 
 app.on("quit", cleanupFileWatchers);
-
-handle(IpcEvents.VOICE_STATE_CHANGED, (_, variant: string) => {
-    AppEvents.emit("setTrayVariant", variant as any);
-});
-
-handle(IpcEvents.VOICE_CALL_STATE_CHANGED, (_, inCall: boolean) => {
-    AppEvents.emit("voiceCallStateChanged", inCall);
-});

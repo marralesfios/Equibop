@@ -35,6 +35,7 @@ export const VesktopNative = {
         isDevBuild: () => IS_DEV,
         usesEquicordPatches: true,
         setBadgeCount: (count: number) => invoke<void>(IpcEvents.SET_BADGE_COUNT, count),
+        setTrayHasUnreads: (has: boolean) => invoke<void>(IpcEvents.SET_TRAY_HAS_UNREADS, has),
         supportsWindowsTransparency: () => sendSync<boolean>(IpcEvents.SUPPORTS_WINDOWS_TRANSPARENCY),
         getEnableHardwareAcceleration: () => sendSync<boolean>(IpcEvents.GET_ENABLE_HARDWARE_ACCELERATION),
         isOutdated: () => invoke<boolean>(IpcEvents.UPDATER_IS_OUTDATED),
@@ -115,10 +116,6 @@ export const VesktopNative = {
     clipboard: {
         copyImage: (imageBuffer: Uint8Array, imageSrc: string) =>
             invoke<void>(IpcEvents.CLIPBOARD_COPY_IMAGE, imageBuffer, imageSrc)
-    },
-    tray: {
-        setVoiceState: (state: string) => invoke<void>(IpcEvents.VOICE_STATE_CHANGED, state),
-        setVoiceCallState: (inCall: boolean) => invoke<void>(IpcEvents.VOICE_CALL_STATE_CHANGED, inCall)
     },
     voice: {
         onToggleSelfMute: (listener: (...args: any[]) => void) => {

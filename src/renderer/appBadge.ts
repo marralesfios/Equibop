@@ -13,7 +13,7 @@ import { Settings } from "./settings";
 let GuildReadStateStore: any;
 let NotificationSettingsStore: any;
 
-export function setBadge() {
+export function setBadge(){
     if (!Settings.store.appBadge) return;
 
     try {
@@ -22,13 +22,9 @@ export function setBadge() {
         const hasUnread = GuildReadStateStore.hasAnyUnread();
         const disableUnreadBadge = NotificationSettingsStore.getDisableUnreadBadge();
 
-        let totalCount = mentionCount + pendingRequests;
-
-        if (!Settings.store.badgeOnlyForMentions && !totalCount && hasUnread && !disableUnreadBadge) {
-            totalCount = -1;
-        }
-
-        VesktopNative.app.setBadgeCount(totalCount);
+        let importantCount = mentionCount + pendingRequests;
+        VesktopNative.app.setBadgeCount(importantCount || ((hasUnread && !disableUnreadBadge && !Settings.store.badgeOnlyForMentions) ? -1 : 0));
+        VesktopNative.app.setTrayHasUnreads(importantCount || hasUnread && !Settings.store.trayIconOnlyForMentions);
     } catch (e) {
         VesktopLogger.error("Failed to update badge count", e);
     }
